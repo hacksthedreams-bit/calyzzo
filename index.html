@@ -49,12 +49,34 @@
   {
     "@context": "https://schema.org",
     "@type": "EventVenue",
+    "@id": "https://hacksthedreams-bit.github.io/calyzzo/#venue",
     "name": "Calyzzo Events & Pool",
+    "description": "Centro de eventos privado en Batuco, Región Metropolitana, con piscina temperada, jacuzzi, quincho y terraza. Bodas, baby showers, cumpleaños y paseos de fin de curso, con jornadas diurna y nocturna.",
+    "logo": "https://hacksthedreams-bit.github.io/calyzzo/assets/icons/icon-512.png",
     "image": "https://hacksthedreams-bit.github.io/calyzzo/assets/img/og-calyzzo.jpg?v=20261204",
     "url": "https://hacksthedreams-bit.github.io/calyzzo/",
     "telephone": "+56921944986",
     "maximumAttendeeCapacity": 100,
     "hasMap": "https://share.google/nbxHfFL4rvPrQ4CDM",
+    "areaServed": { "@type": "AdministrativeArea", "name": "Región Metropolitana de Santiago" },
+    "knowsLanguage": "es",
+    "contactPoint": {
+      "@type": "ContactPoint",
+      "contactType": "reservations",
+      "telephone": "+56921944986",
+      "availableLanguage": "Spanish",
+      "url": "https://wa.me/56921944986"
+    },
+    "makesOffer": [
+      { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Jornada diurna (10:00 a 19:00)" } },
+      { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Jornada nocturna (22:00 a 07:00)" } },
+      { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Jornada extraordinaria (día y noche)" } },
+      { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Decoración profesional" } },
+      { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Food service en vivo" } },
+      { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "DJ, sonido e iluminación" } },
+      { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Animador de eventos" } },
+      { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Garzones y atención" } }
+    ],
     "amenityFeature": [
       { "@type": "LocationFeatureSpecification", "name": "Piscina", "value": true },
       { "@type": "LocationFeatureSpecification", "name": "Jacuzzi", "value": true },
