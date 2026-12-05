@@ -293,52 +293,114 @@
   });
 
   /* ============================================================
-     4. GSAP + ScrollTrigger init
+     4. Scroll effects.
+     GSAP + ScrollTrigger (~110 KB) only drive the desktop pinned showcase and
+     the gallery parallax, so they are fetched on wide screens only (see
+     "gsap-load" below). Everything phones need (swipe strip, word scrub) is
+     plain JS and works without them.
      ============================================================ */
-  safe("gsap-init", function () {
-    if (typeof gsap === "undefined" || typeof ScrollTrigger === "undefined") return;
-    gsap.registerPlugin(ScrollTrigger);
 
-    /* --- 4a. Showcase: pinned horizontal scroll (desktop) / native swipe (mobile) ---
-       Hero entrance is pure CSS (html.is-ready), so no GSAP ticker dependency. */
-    safe("showcase-scroll", function () {
-      var section = $("#servicios");
-      var wrapper = $("[data-showcase]");
-      var track = $("[data-showcase-track]");
-      var bar = $("[data-showcase-progress]");
-      var idx = $("[data-showcase-index]");
-      if (!section || !wrapper || !track) return;
+  /* --- 4a. Showcase parts shared by the swipe (no GSAP) and pinned (GSAP) modes --- */
+  var showcaseParts;
+  function showcase() {
+    if (showcaseParts !== undefined) return showcaseParts;
+    var section = $("#servicios");
+    var wrapper = $("[data-showcase]");
+    var track = $("[data-showcase-track]");
+    if (!section || !wrapper || !track) { showcaseParts = null; return null; }
+    var bar = $("[data-showcase-progress]");
+    var idx = $("[data-showcase-index]");
+    var cards = $$(".showcase-card", track);
+    function pad2(n) { return n < 10 ? "0" + n : "" + n; }
+    function setProgress(p) {
+      if (bar) bar.style.transform = "scaleX(" + Math.max(0, Math.min(1, p)) + ")";
+      if (idx && cards.length) idx.textContent = pad2(Math.min(cards.length, Math.round(p * (cards.length - 1)) + 1));
+    }
+    setProgress(0);
+    showcaseParts = { section: section, wrapper: wrapper, track: track, setProgress: setProgress };
+    return showcaseParts;
+  }
 
-      var cards = $$(".showcase-card", track);
-      function pad2(n) { return n < 10 ? "0" + n : "" + n; }
-      function setProgress(p) {
-        if (bar) bar.style.transform = "scaleX(" + Math.max(0, Math.min(1, p)) + ")";
-        if (idx && cards.length) idx.textContent = pad2(Math.min(cards.length, Math.round(p * (cards.length - 1)) + 1));
-      }
-      setProgress(0);
-
-      // matchMedia re-runs the right branch on every breakpoint change (and
-      // cleans up the other one), so rotating a tablet or resizing a window
-      // never leaves the section in the wrong mode.
-      var mm = gsap.matchMedia();
-
-      // Mobile / tablet: native swipe, progress follows scrollLeft.
-      mm.add("(max-width: 959px), (prefers-reduced-motion: reduce)", function () {
-        function onScroll() {
-          var max = wrapper.scrollWidth - wrapper.clientWidth;
-          setProgress(max > 0 ? wrapper.scrollLeft / max : 0);
-        }
+  // Phones / tablets (and reduced motion): native swipe, progress follows scrollLeft.
+  // Re-evaluated on every breakpoint change so rotating a tablet or resizing a
+  // window never leaves the section in the wrong mode.
+  safe("showcase-swipe", function () {
+    var s = showcase();
+    if (!s || !window.matchMedia) return;
+    var wrapper = s.wrapper;
+    var mq = window.matchMedia("(max-width: 959px), (prefers-reduced-motion: reduce)");
+    var on = false;
+    function onScroll() {
+      var max = wrapper.scrollWidth - wrapper.clientWidth;
+      s.setProgress(max > 0 ? wrapper.scrollLeft / max : 0);
+    }
+    function apply() {
+      if (mq.matches && !on) {
         wrapper.addEventListener("scroll", onScroll, { passive: true });
         // a swipeable strip must also be reachable (and scrollable) with the keyboard
         wrapper.setAttribute("tabindex", "0");
         wrapper.setAttribute("role", "region");
         wrapper.setAttribute("aria-label", "Servicios: desliza para ver más");
+        on = true;
         onScroll();
-        return function () {
-          wrapper.removeEventListener("scroll", onScroll);
-          wrapper.removeAttribute("tabindex"); wrapper.removeAttribute("role"); wrapper.removeAttribute("aria-label");
-        };
+      } else if (!mq.matches && on) {
+        wrapper.removeEventListener("scroll", onScroll);
+        wrapper.removeAttribute("tabindex"); wrapper.removeAttribute("role"); wrapper.removeAttribute("aria-label");
+        on = false;
+      }
+    }
+    apply();
+    if (mq.addEventListener) mq.addEventListener("change", apply); else if (mq.addListener) mq.addListener(apply);
+  });
+
+  /* --- 4b. Paragraph words light up as you read (plain JS, all screens) ---
+     Same maths the old ScrollTrigger scrub used: the window runs from "top at
+     82% of the viewport" to "bottom at 48%", words fade .6 → 1 staggered by .12
+     over a .5 tween. */
+  safe("scrub-words", function () {
+    if (REDUCE) return;
+    var items = $$("[data-scrub-words]").map(function (p) {
+      return { p: p, words: $$(".sw", p), last: -1 };
+    }).filter(function (it) { return it.words.length; });
+    if (!items.length) return;
+
+    var DUR = 0.5, STEP = 0.12, queued = false;
+    function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+    function update() {
+      queued = false;
+      var vh = window.innerHeight;
+      items.forEach(function (it) {
+        var r = it.p.getBoundingClientRect();
+        var total = r.height + vh * 0.34;                 // scroll distance of the window
+        var prog = clamp01((vh * 0.82 - r.top) / total);
+        if (prog === it.last) return;
+        it.last = prog;
+        var t = prog * (DUR + STEP * (it.words.length - 1));
+        it.words.forEach(function (w, i) {
+          w.style.opacity = (0.6 + 0.4 * clamp01((t - STEP * i) / DUR)).toFixed(3);
+        });
       });
+    }
+    function queue() { if (!queued) { queued = true; requestAnimationFrame(update); } }
+    window.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("resize", function () { items.forEach(function (it) { it.last = -1; }); queue(); });
+    window.addEventListener("load", queue);
+    update();
+  });
+
+  /* --- 4c. GSAP part: pinned showcase + gallery parallax (wide screens only) --- */
+  function initGsap() {
+  safe("gsap-init", function () {
+    if (typeof gsap === "undefined" || typeof ScrollTrigger === "undefined") return;
+    gsap.registerPlugin(ScrollTrigger);
+
+    // Pinned horizontal scroll. Hero entrance is pure CSS (html.is-ready), so no GSAP ticker dependency.
+    safe("showcase-scroll", function () {
+      var s = showcase();
+      if (!s) return;
+      var section = s.section, wrapper = s.wrapper, track = s.track, setProgress = s.setProgress;
+
+      var mm = gsap.matchMedia();
 
       // Desktop: pinned horizontal journey with inner-image parallax.
       mm.add("(min-width: 960px) and (prefers-reduced-motion: no-preference)", function () {
@@ -377,21 +439,31 @@
       });
     });
 
-    /* --- 4c. Paragraph words light up as you read --- */
-    safe("scrub-words", function () {
-      if (REDUCE) return;
-      $$("[data-scrub-words]").forEach(function (p) {
-        var words = $$(".sw", p);
-        if (!words.length) return;
-        gsap.fromTo(words, { opacity: 0.6 }, {
-          opacity: 1, ease: "none", stagger: 0.12,
-          scrollTrigger: { trigger: p, start: "top 82%", end: "bottom 48%", scrub: true }
-        });
-      });
-    });
-
     // Late-loading images change layout; re-measure every trigger once all is in.
-    window.addEventListener("load", function () { ScrollTrigger.refresh(); });
+    // (GSAP arrives after the page's own load event on slow connections, so also refresh now.)
+    if (document.readyState === "complete") ScrollTrigger.refresh();
+    else window.addEventListener("load", function () { ScrollTrigger.refresh(); });
+  });
+  }
+
+  safe("gsap-load", function () {
+    if (REDUCE || !window.matchMedia) return;   // reduced motion: no pin, no parallax, nothing to load
+    var wide = window.matchMedia("(min-width: 960px)");
+    var started = false;
+    function load() {
+      if (started) return;
+      started = true;
+      // async=false keeps execution order: gsap first, then ScrollTrigger (whose onload starts everything)
+      ["gsap", "ScrollTrigger"].forEach(function (name) {
+        var s = document.createElement("script");
+        s.src = "lib/" + name + ".min.js?v=3.13.0";
+        s.async = false;
+        if (name === "ScrollTrigger") s.onload = initGsap;
+        document.head.appendChild(s);
+      });
+    }
+    if (wide.matches) load();
+    else if (wide.addEventListener) wide.addEventListener("change", function () { if (wide.matches) load(); });
   });
 
   /* ============================================================
