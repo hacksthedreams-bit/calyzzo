@@ -1562,3 +1562,13 @@ img.showcase-card-img { aspect-ratio: 4 / 5; width: 100%; height: auto; object-f
 .nav-cta { min-height: 44px; }
 /* stand-alone links (not part of a sentence) get a finger-sized hit area without moving the layout */
 .faq-foot a, .footer-bottom .footer-copy a { display: inline-block; padding-block: .75rem; margin-block: -.75rem; }
+
+/* ============================================================
+   41. "También ofrecemos": services without a card yet (animador, garzones, terraza 2.º piso)
+   ============================================================ */
+.servicios-extra { text-align: center; padding-block: 1.4rem 2.2rem; }
+.servicios-extra p { margin: 0 auto; max-width: 52ch; font-weight: 330; font-size: .95rem; line-height: 1.6; color: var(--cream-2); text-wrap: balance; }
+.servicios-extra strong { font-weight: 500; color: var(--cream); }
+.servicios-extra a { display: inline-block; padding-block: .75rem; margin-block: -.75rem; color: var(--gold-1); text-decoration: underline; text-underline-offset: 4px; white-space: nowrap; }
+.servicios-extra a::after { content: " \2192"; }
+.servicios-extra a:hover { color: var(--gold); }
