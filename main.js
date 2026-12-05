@@ -447,6 +447,12 @@
       return acc;
     }, {});
 
+    // No real bookings loaded yet: hide the "Ocupado" legend so it doesn't imply any.
+    if (!Object.keys(occupied).length) {
+      var occLegend = $("[data-legend-occupied]");
+      if (occLegend) occLegend.remove();
+    }
+
     var months = [
       "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
       "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
