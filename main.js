@@ -56,7 +56,9 @@
     var bar = $("[data-splash-bar]", splash);
     var count = $("[data-splash-count]", splash);
     var started = performance.now();
-    var MIN_MS = 2300;
+    // Phones (same test as the hero video choice) get a shorter brand moment: less waiting on a small screen.
+    var smallScreen = Math.min(window.innerWidth, window.innerHeight) <= 560 || window.innerWidth <= 720;
+    var MIN_MS = smallScreen ? 1200 : 2300;
     var loaded = false;
     var done = false;
     var shown = 0;

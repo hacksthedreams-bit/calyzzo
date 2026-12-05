@@ -1572,3 +1572,12 @@ img.showcase-card-img { aspect-ratio: 4 / 5; width: 100%; height: auto; object-f
 .servicios-extra a { display: inline-block; padding-block: .75rem; margin-block: -.75rem; color: var(--gold-1); text-decoration: underline; text-underline-offset: 4px; white-space: nowrap; }
 .servicios-extra a::after { content: " \2192"; }
 .servicios-extra a:hover { color: var(--gold); }
+
+/* ============================================================
+   42. Splash on phones: shorter (main.js holds it ~1.2 s instead of 2.3 s), so its entrance lands sooner
+   ============================================================ */
+@media (max-width: 720px), (max-height: 560px) {
+  .splash-logo { animation-duration: .7s; animation-delay: .05s; }
+  .splash-tag { animation-duration: .6s; animation-delay: .3s; }
+  .splash-bar { animation-duration: .5s; animation-delay: .4s; }
+}
