@@ -1546,3 +1546,19 @@ img.showcase-card-img { aspect-ratio: 4 / 5; width: 100%; height: auto; object-f
   .nav-wordmark small { font-size: .58rem; letter-spacing: .36em; }
   .nav-cta { padding: .5rem 1rem; }
 }
+
+/* ============================================================
+   40. Touch targets (44 px): calendar days, nav CTA, stand-alone text links
+   ============================================================ */
+.calendar-day { min-height: 44px; }
+@media (max-width: 719px) {
+  /* 7 columns of ≥44px fit in the card: trim its side padding and the gaps */
+  .calendar-wrapper { padding: 1.1rem .65rem; }
+  .calendar-days, .calendar-weekdays { gap: 2px; }
+}
+@media (max-width: 400px) {
+  .calendar-wrapper { padding-inline: .45rem; }
+}
+.nav-cta { min-height: 44px; }
+/* stand-alone links (not part of a sentence) get a finger-sized hit area without moving the layout */
+.faq-foot a, .footer-bottom .footer-copy a { display: inline-block; padding-block: .75rem; margin-block: -.75rem; }
